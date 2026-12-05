@@ -296,6 +296,16 @@ button { font: inherit; }
 }
 .final h2 { font-size: 1.6rem; }
 @keyframes rise { from { transform: translateY(-30px); opacity: 0; } }
+.freebies { text-align: left; gap: .7rem; }
+.freebies h2 { text-align: center; }
+.freebies .sub { margin: 0; text-align: center; font-size: .8rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.freebies h3 { margin: .2rem 0 0; padding: .25rem .6rem; border-radius: 8px; background: #f1e6d6; font-family: var(--font-display); font-weight: 800; font-size: 1.05rem; }
+.freebies ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; }
+.freebies label { display: flex; gap: .55rem; align-items: baseline; cursor: pointer; font-size: .95rem; line-height: 1.3; }
+.freebies input { width: 1.05rem; height: 1.05rem; flex: none; accent-color: var(--accent); transform: translateY(.15rem); }
+.freebies input:checked + span { text-decoration: line-through; opacity: .55; }
+.freebies .small { margin: 0; text-align: center; }
+.freebies .actions { position: sticky; bottom: -1.4rem; padding: .6rem 0 .2rem; background: var(--paper); }
 .maker {
   position: absolute; z-index: 22; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px));
   max-width: min(17rem, calc(100% - 24px));
@@ -404,6 +414,7 @@ a.btn { display: inline-block; text-decoration: none; }
     <p class="small" id="finalFrom"></p>
     <div class="actions">
       <button class="btn" id="againBtn" type="button">Watch again</button>
+      <button class="btn ghost" id="freebiesBtn" type="button">Birthday freebies</button>
     </div>
   </div>
 
@@ -423,6 +434,16 @@ a.btn { display: inline-block; text-decoration: none; }
     <p>Want to surprise someone? Make your own birthday door and send it to them.</p>
     <button class="btn ghost slim" id="makeBtn" type="button">Make one</button>
   </aside>
+
+  <div class="overlay" id="freebies" hidden>
+    <div class="card freebies" role="dialog" aria-modal="true" aria-labelledby="freebiesTitle">
+      <h2 id="freebiesTitle">17 birthday freebies</h2>
+      <p class="sub">Save this for your birthday month</p>
+      <div id="freebiesList"></div>
+      <p class="small">Most need the free rewards app or an account set up before your birthday, and offers can change, so check before you go.</p>
+      <div class="actions"><button class="btn" type="button" id="closeFreebies">Close</button></div>
+    </div>
+  </div>
 
   <div class="overlay" id="customize" hidden>
     <div class="card">
@@ -1430,6 +1451,7 @@ a.btn { display: inline-block; text-decoration: none; }
     room.classList.remove('in', 'revealed', 'wish', 'surprise', 'shouting', 'cheer', 'done');
     $('hint').hidden = true;
     $('final').hidden = true;
+    $('freebies').hidden = true;
     $('lyrics').innerHTML = '';
     $('title').textContent = styleText().title(cfg.name);
     $('shout').textContent = styleText().shout;
@@ -1541,11 +1563,22 @@ a.btn { display: inline-block; text-decoration: none; }
   $('makeBtn').addEventListener('click', openCustom);
   // The corner invite shows on the opening card and the closing card, never during the show or over the form
   const syncMaker = () => {
-    const hide = !$('customize').hidden || ($('intro').hidden && $('final').hidden);
+    const hide = !$('customize').hidden || !$('freebies').hidden || ($('intro').hidden && $('final').hidden);
     if ($('maker').hidden !== hide) $('maker').hidden = hide;   // only write on change, or the observer would loop
   };
   new MutationObserver(syncMaker).observe(stage, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
   syncMaker();
+  const FREEBIES = [
+    ['Coffee & drinks', [['Starbucks', 'any size drink free'], ['Dutch Bros', 'free drink up to 32 oz'], ['7 Brew', 'free drink, any size'], ['Panera', 'free bakery treat']]],
+    ['Food', [["Moe's", 'free burrito'], ["Jersey Mike's", 'free regular sub'], ["McDonald's", 'free medium fries'], ['IHOP', 'free full stack of pancakes'], ["Denny's", 'free Grand Slam breakfast'], ['Taco Bell', 'free Baja Blast Freeze']]],
+    ['Sweet treats', [['Krispy Kreme', 'free 3-pack of doughnuts'], ['Baskin-Robbins', 'free 4 oz scoop'], ['Nothing Bundt Cakes', 'free Bundtlet'], ['Crumbl', 'free cookie']]],
+    ['Beauty & extras', [['Sephora', 'free birthday gift set'], ['Ulta', 'free birthday gift'], ['AMC Theatres', 'free large popcorn']]],
+  ];
+  $('freebiesList').innerHTML = FREEBIES.map(([group, items]) => `<h3>${group}</h3><ul>${
+    items.map(([who, what]) => `<li><label><input type="checkbox"><span><b>${who}</b>: ${what}</span></label></li>`).join('')}</ul>`).join('');
+  $('freebiesBtn').addEventListener('click', () => { $('freebies').hidden = false; $('closeFreebies').focus(); });
+  $('closeFreebies').addEventListener('click', () => { $('freebies').hidden = true; $('freebiesBtn').focus(); });
+  $('freebies').addEventListener('click', (e) => { if (e.target.id === 'freebies') $('freebies').hidden = true; });
   $('closeCustom').addEventListener('click', () => { $('customize').hidden = true; });
   $('customForm').addEventListener('submit', (e) => {
     e.preventDefault();
