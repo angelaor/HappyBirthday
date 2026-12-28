@@ -769,6 +769,8 @@ a.btn { display: inline-block; text-decoration: none; }
     banner: 'HAPPY BIRTHDAY', shout: 'SURPRISE!!', title: (n) => `Happy Birthday, ${n}!`,
     hint: 'Make a wish, then tap the candles', wish: 'Hope your wish comes true.', from: (f) => `With love from ${f}`
   };
+  // A link can carry any text as its style, so keep only the styles defined above
+  if (!Object.prototype.hasOwnProperty.call(STYLES, cfg.style)) cfg.style = 'rnb';
   const styleOf = () => STYLES[cfg.style] || STYLES.rnb;
   const styleText = () => styleOf().text || ENGLISH;
 
@@ -1536,7 +1538,7 @@ a.btn { display: inline-block; text-decoration: none; }
     $('fMsg').value = cfg.msg;
     $('fTown').value = cfg.town;
     $('fState').value = cfg.state;
-    $('fStyle').value = STYLES[cfg.style] ? cfg.style : 'rnb';
+    $('fStyle').value = cfg.style;
     $('fPhone').value = store.get().phone || '';
     $('linkBox').hidden = true;
     $('customize').hidden = false;
