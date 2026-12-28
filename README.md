@@ -20,6 +20,8 @@ Add these to the end of the link:
 | `age` | How many candles are on the cake (one per year; 5 if left out) | `age=111` |
 | `from` | Who the surprise is from | `from=Your name here` |
 | `msg` | A message on the final card | `msg=Have%20the%20best%20day%20ever!` |
+| `town` | Their town, so each birthday freebie gets a **Nearby** map link | `town=Atlanta` |
+| `state` | Their state, used with the town for the **Nearby** links | `state=GA` |
 | `style` | The song style: `hiphop`, `rnb`, `pop`, `country`, `latin` or `kpop` (R&B if left out) | `style=kpop` |
 
 Example: `index.html?name=Name&age=111&from=Sam&msg=Have%20the%20best%20day%20ever!`
